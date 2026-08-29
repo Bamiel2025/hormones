@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SVT – Contrôle hormonal de l'appareil reproducteur féminin | Activité interactive</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--rose:#e0526f;--rose2:#f38ba4;--violet:#7b5ea7;--bleu:#3a7ca5;--fond:#141a26;--carte:#1e2637;--carte2:#27324a;--texte:#eef2f8;--or:#f4b942}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(160deg,#141a26 0%,#1b2334 60%,#23203a 100%);color:var(--texte);line-height:1.55}
+header{background:linear-gradient(120deg,#8e2f48,#7b5ea7);padding:24px 20px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+header h1{font-size:1.5rem}header p{opacity:.92;margin-top:6px;font-size:.92rem}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;position:sticky;top:0;background:rgba(20,26,38,.97);z-index:50;backdrop-filter:blur(6px)}
+nav button{border:none;padding:10px 16px;border-radius:24px;background:var(--carte2);color:var(--texte);cursor:pointer;font-weight:600;font-size:.88rem;transition:.25s}
+nav button:hover{background:var(--rose)}nav button.actif{background:var(--rose);transform:scale(1.05)}
+main{max-width:1250px;margin:auto;padding:16px}
+section{display:none;animation:app .5s}section.visible{display:block}
+@keyframes app{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+h2{color:var(--rose2);margin:12px 0 10px;font-size:1.25rem}h3{color:var(--or);margin:10px 0 6px;font-size:1rem}
+.carte{background:var(--carte);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 4px 14px rgba(0,0,0,.35);border:1px solid #33405c}
+.grille{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+img.photo{width:100%;border-radius:12px;border:2px solid #3b4a6b;background:#000;display:block}
+.legende{font-size:.8rem;color:#bcd;margin-top:5px;text-align:center}
+.obj li{margin:6px 0 6px 20px}
+.boutonsExp{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.boutonsExp button{padding:9px 14px;border-radius:10px;border:2px solid var(--bleu);background:transparent;color:var(--texte);cursor:pointer;font-size:.84rem}
+.boutonsExp button.sel{background:var(--bleu);font-weight:700}
+#etatSouris{font-size:.93rem;background:var(--carte2);padding:10px;border-radius:10px;border-left:4px solid var(--rose)}
+#dash{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+.pan{background:var(--carte2);border-radius:14px;padding:10px;border:1px solid #3b4a6b}
+.pan h3{margin:2px 0 6px;font-size:.92rem}
+.gGraph{grid-column:span 7}.gBars{grid-column:span 5}
+.g3d{grid-column:span 4}.gOv{grid-column:span 4}.gCoupe{grid-column:span 4}
+.gPhotos{grid-column:span 8}.gFlash{grid-column:span 4}
+@media(max-width:980px){.gGraph,.gBars,.g3d,.gOv,.gCoupe,.gPhotos,.gFlash{grid-column:span 12}}
+#curseurJour{width:100%;accent-color:var(--rose);height:32px;cursor:pointer}
+.jourAff{font-size:1.2rem;font-weight:800;color:var(--or)}
+.phaseTag{display:inline-block;padding:4px 12px;border-radius:14px;font-weight:700;font-size:.82rem;margin:2px}
+.barreH{height:11px;border-radius:6px;background:#0d1220;margin:3px 0 7px;overflow:hidden}
+.barreH div{height:100%;border-radius:6px;transition:width .3s}
+.lg{display:flex;align-items:center;gap:6px;font-size:.8rem;margin-right:10px}.past{width:13px;height:13px;border-radius:4px;display:inline-block}
+/* 3D */
+#canvas3d{width:100%;height:300px;border-radius:12px;background:#0d1726;cursor:grab;touch-action:none;display:block}
+#canvas3d:active{cursor:grabbing}
+#wrap3d{position:relative}
+#banner3d{position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:5px 12px;border-radius:14px;font-size:.78rem;font-weight:700;background:#2f6f9e;white-space:nowrap;box-shadow:0 2px 12px rgba(0,0,0,.55);transition:background .5s}
+#banner3d.pulse{animation:pulseB .8s ease-in-out infinite}
+@keyframes pulseB{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.13)}}
+#legend3d{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.chip{background:rgba(8,14,26,.8);border-radius:12px;padding:3px 8px;font-size:.7rem;font-weight:600}
+/* Plein écran */
+.fsWrap{position:relative}
+.fsBtn{position:absolute;top:8px;right:8px;z-index:6;background:rgba(10,16,28,.78);border:1px solid #3b4a6b;color:#fff;border-radius:8px;padding:4px 9px;cursor:pointer;font-size:.95rem;line-height:1}
+.fsBtn:hover{background:var(--rose)}
+.fsWrap:fullscreen{background:#0d1726;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+.fsWrap:fullscreen svg{height:86vh;width:auto;max-width:96vw}
+.fsWrap:fullscreen canvas{width:96vw!important;height:80vh!important}
+.imgWrap{position:relative}
+img.photo:fullscreen{object-fit:contain;background:#000}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.ctrl button{padding:8px 14px;border:none;border-radius:10px;background:var(--violet);color:#fff;cursor:pointer;font-weight:600}
+.ctrl button:hover{filter:brightness(1.25)}
+label.pilule{display:flex;gap:8px;align-items:center;background:var(--carte2);padding:8px 12px;border-radius:10px;cursor:pointer;font-size:.88rem}
+.quizFlash{background:#1a2233;border-radius:12px;padding:10px;margin-top:8px;font-size:.9rem}
+.quizFlash button{margin:4px;padding:7px 10px;border-radius:9px;border:1px solid var(--rose);background:transparent;color:var(--texte);cursor:pointer;font-size:.84rem}
+.quizFlash button:hover{background:var(--rose)}
+.feedback{margin-top:8px;font-weight:700}.ok{color:#7ae582}.ko{color:#ff7b7b}
+.syrAnim{animation:piquer 2.6s ease-in-out infinite}
+@keyframes piquer{0%{transform:translate(44px,-18px);opacity:0}22%{transform:translate(0,0);opacity:1}62%{transform:translate(0,0);opacity:1}88%,100%{transform:translate(44px,-18px);opacity:0}}
+.liq{transform-box:fill-box;transform-origin:left center;animation:vider 2.6s ease-in-out infinite}
+@keyframes vider{0%,22%{transform:scaleX(1)}62%{transform:scaleX(.12)}88%,100%{transform:scaleX(1)}}
+.pist{animation:pousser 2.6s ease-in-out infinite}
+@keyframes pousser{0%,22%{transform:translateX(0)}62%{transform:translateX(22px)}88%,100%{transform:translateX(0)}}
+.goutte{opacity:0;animation:gout 2.6s ease-in-out infinite}
+@keyframes gout{0%,26%{opacity:0}42%,60%{opacity:.95}80%,100%{opacity:0}}
+#lockBox input{padding:10px;border-radius:10px;border:2px solid var(--violet);background:#101826;color:#fff;font-size:1.1rem;width:110px;text-align:center;letter-spacing:6px}
+.shake{animation:shk .4s}@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bilanCard{border-left:5px solid var(--rose);background:var(--carte2);border-radius:12px;padding:12px;margin:10px 0}
+.qCarte{background:var(--carte2);border-radius:12px;padding:14px;margin:12px 0}
+.qCarte .rep{display:block;width:100%;text-align:left;margin:5px 0;padding:9px 12px;border-radius:9px;border:1px solid #45537a;background:#1a2233;color:var(--texte);cursor:pointer}
+.rep.bonne{background:#1d5c33;border-color:#7ae582}.rep.mauvaise{background:#6b2231;border-color:#ff7b7b}
+.explic{margin-top:8px;font-size:.88rem;color:#cfe3ff;background:#182238;padding:8px;border-radius:8px;display:none}
+#scoreFinal{font-size:1.15rem;font-weight:800;color:var(--or);text-align:center;margin:12px}
+footer{text-align:center;padding:18px;font-size:.78rem;color:#9ab}
+</style>
+</head>
+<body>
+<header>
+<h1>🧬 Le contrôle hormonal de l'appareil reproducteur féminin</h1>
+<p>Activité interactive SVT — cycles ovarien & utérin synchronisés · 3D haute qualité · comparaison pilule · bilan à déverrouiller · quiz</p>
+</header>
+<nav>
+<button class="actif" onclick="voir('accueil',this)">🏠 Accueil</button>
+<button onclick="voir('doc1',this)">🐭 Doc 1 : Expériences</button>
+<button onclick="voir('doc2',this)">📈 Doc 2 : Cycle synchronisé</button>
+<button onclick="voir('doc3',this)">💊 Doc 3 : Pilule</button>
+<button onclick="voir('bilan',this)">📝 Bilan</button>
+<button onclick="voir('quiz',this)">🏆 Quiz final</button>
+</nav>
+<main>
+<!-- ACCUEIL -->
+<section id="accueil" class="visible">
+<div class="carte"><h2>🎯 Objectifs</h2>
+<ul class="obj">
+<li>1) Expliquer le rôle des <b>hormones ovariennes</b> sur le fonctionnement de l'appareil reproducteur féminin (Docs 1 & 2).</li>
+<li>2) Décrire l'effet de la <b>pilule contraceptive</b> sur l'appareil génital féminin (Doc 3).</li>
+<li>Déverrouiller le <b>Bilan</b> avec le code correction, puis réussir le <b>quiz</b>. 💡 Astuce : bouton ⛶ = plein écran sur toutes les animations et images.</li>
+</ul></div>
+<div class="carte"><h2>🔎 Anatomie réelle</h2>
+<div class="grille">
+<div class="imgWrap"><img class="photo" src="https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/18d3c3574-291f-4e78-b632-91e13a370f346050.png" alt="Schéma légendé en français"><button class="fsBtn" onclick="fs(this.previousElementSibling)">⛶</button><p class="legende">Schéma légendé en français : utérus (paroi musculaire, cavité, muqueuse), trompe, ovaire, col, vagin, vulve</p></div>
+<div class="imgWrap"><img class="photo" src="https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/8153c2106-c850-4352-9017-34705bf96c053405.png" alt="Spécimen réel"><button class="fsBtn" onclick="fs(this.previousElementSibling)">⛶</button><p class="legende">📷 Photo réelle : utérus + ovaires (spécimen)</p></div>
+<div class="imgWrap"><img class="photo" src="https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/4153c2106-c850-4352-9017-34705bf96c051576.png" alt="Modèle en coupe"><button class="fsBtn" onclick="fs(this.previousElementSibling)">⛶</button><p class="legende">📷 Modèle anatomique en coupe</p></div>
+</div></div>
+</section>
+<!-- DOC1 -->
+<section id="doc1">
+<div class="carte"><h2>🐭 Doc 1 : expériences sur le contrôle du fonctionnement de l'appareil génital (souris)</h2>
+<p>Clique sur chaque situation : observe l'utérus… et la <b>seringue</b> lors des injections !</p>
+<div class="boutonsExp">
+<button class="sel" onclick="expSouris(0,this)">Souris normale</button>
+<button onclick="expSouris(1,this)">Ovariectomisée</button>
+<button onclick="expSouris(2,this)">Ovar. + œstrogènes</button>
+<button onclick="expSouris(3,this)">Ovar. + œstrogènes + progestérone</button>
+</div>
+<div class="grille" style="grid-template-columns:1.2fr 1fr">
+<div class="fsWrap"><button class="fsBtn" onclick="fs(this.parentElement)">⛶</button>
+<svg viewBox="0 0 340 235" style="width:100%;background:#0e1b2a;border-radius:12px">
+<defs>
+<radialGradient id="gBody" cx="40%" cy="35%"><stop offset="0%" stop-color="#c7d0dd"/><stop offset="70%" stop-color="#8f9aac"/><stop offset="100%" stop-color="#66718a"/></radialGradient>
+<linearGradient id="gUter" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff8fa8"/><stop offset="100%" stop-color="#c22a4d"/></linearGradient>
+<radialGradient id="gOv"><stop offset="0%" stop-color="#ffe29a"/><stop offset="100%" stop-color="#e0a52e"/></radialGradient>
+</defs>
+<path d="M52 140 Q12 148 9 116 Q7 96 26 92" fill="none" stroke="#e8a7b0" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="150" cy="130" rx="98" ry="60" fill="url(#gBody)"/>
+<ellipse cx="150" cy="152" rx="70" ry="30" fill="#dfe6ef" opacity=".3"/>
+<ellipse cx="118" cy="192" rx="17" ry="8" fill="#7d8797"/><ellipse cx="188" cy="192" rx="17" ry="8" fill="#7d8797"/>
+<path d="M232 116 Q268 94 294 116 Q306 128 294 140 Q268 156 236 146 Z" fill="url(#gBody)"/>
+<circle cx="246" cy="90" r="17" fill="#8f9aac"/><circle cx="246" cy="90" r="10" fill="#f3b8c4"/>
+<circle cx="274" cy="96" r="14" fill="#8f9aac"/><circle cx="274" cy="96" r="8" fill="#f3b8c4"/>
+<circle cx="262" cy="119" r="4.5" fill="#1c222b"/><circle cx="263.5" cy="117.5" r="1.4" fill="#fff"/>
+<circle cx="298" cy="127" r="4" fill="#e0526f"/>
+<path d="M290 131 L316 127 M290 135 L316 137 M290 139 L312 147" stroke="#cfd8e6" stroke-width="1.2"/>
+<ellipse cx="150" cy="132" rx="62" ry="40" fill="#101826" opacity=".28"/>
+<g id="uterusG">
+<path id="uterusPath" d="M150 168 L150 146 M150 146 Q127 137 111 120 M150 146 Q173 137 189 120" stroke="url(#gUter)" stroke-width="11" fill="none" stroke-linecap="round"/>
+<circle id="ovG" cx="105" cy="113" r="9" fill="url(#gOv)" stroke="#b07d1e" stroke-width="1.5"/>
+<circle id="ovD" cx="195" cy="113" r="9" fill="url(#gOv)" stroke="#b07d1e" stroke-width="1.5"/>
+<g id="ovX" style="display:none"><path d="M96 104 L114 122 M114 104 L96 122" stroke="#ff5d5d" stroke-width="3.5" stroke-linecap="round"/><path d="M186 104 L204 122 M204 104 L186 122" stroke="#ff5d5d" stroke-width="3.5" stroke-linecap="round"/></g>
+</g>
+<g id="seringues" style="display:none"></g>
+<text id="svgLegende" x="170" y="226" text-anchor="middle" fill="#cfe3ff" font-size="12"></text>
+</svg></div>
+<div id="etatSouris"></div>
+</div>
+<div class="quizFlash"><b>❓ Interprétation :</b> que démontrent ces expériences ?<div id="repDoc1"></div><p class="feedback" id="fbDoc1"></p></div>
+</div>
+</section>
+<!-- DOC2 -->
+<section id="doc2">
+<div class="carte"><h2>📈 Doc 2 : évolution de la concentration des hormones ovariennes au cours d'un cycle — tableau de bord synchronisé</h2>
+<div class="ctrl">
+<span class="jourAff">Jour <span id="numJour">1</span>/28</span>
+<button id="btnPlay" onclick="lecture()">▶ Animer</button>
+<label class="pilule"><input type="checkbox" id="chkPilule" onchange="modePilule(this.checked)"> 💊 Simuler la pilule</label>
+</div>
+<input type="range" id="curseurJour" min="1" max="28" value="1" oninput="majJour(+this.value)">
+<div id="bandeauPhase"></div>
+<div id="dash">
+<div class="pan gGraph fsWrap"><h3>Concentrations hormonales</h3><button class="fsBtn" onclick="fs(this.parentElement)">⛶</button>
+<div style="display:flex;flex-wrap:wrap">
+<span class="lg"><span class="past" style="background:#e0526f"></span>Œstrogènes</span>
+<span class="lg"><span class="past" style="background:#f4b942"></span>Progestérone</span>
+<span class="lg"><span class="past" style="background:#5aa9e6"></span>LH</span>
+<span class="lg"><span class="past" style="background:#7ae582"></span>FSH</span></div>
+<svg id="graphSvg" viewBox="0 0 760 300" style="width:100%;background:#0e1b2a;border-radius:10px"></svg></div>
+<div class="pan gBars"><h3>Taux au jour <span id="numJour2">1</span></h3>
+<div class="lg">Œstrogènes</div><div class="barreH"><div id="bOEST" style="background:#e0526f"></div></div>
+<div class="lg">Progestérone</div><div class="barreH"><div id="bPROG" style="background:#f4b942"></div></div>
+<div class="lg">LH</div><div class="barreH"><div id="bLH" style="background:#5aa9e6"></div></div>
+<div class="lg">FSH</div><div class="barreH"><div id="bFSH" style="background:#7ae582"></div></div>
+<div class="quizFlash"><b>🎯 Quiz flash :</b><br><span id="qFlashTxt"></span><div id="qFlashReps"></div><p class="feedback" id="qFlashFb"></p>
+<button onclick="quizFlash()">Nouvelle question</button></div></div>
+<div class="pan g3d fsWrap"><h3>🧊 Appareil génital 3D</h3><button class="fsBtn" onclick="fs(this.parentElement)">⛶</button>
+<div id="wrap3d"><canvas id="canvas3d"></canvas>
+<div id="banner3d"></div>
+<div id="legend3d">
+<span class="chip" style="color:#9fd8f5">● Follicule</span>
+<span class="chip" style="color:#fff">● Ovule</span>
+<span class="chip" style="color:#ffc23d">● Corps jaune</span>
+<span class="chip" style="color:#ff6b7d">● Règles</span>
+</div></div>
+<p class="legende">Glisser : pivoter · Molette : zoom · la coupe montre l'endomètre évoluer</p></div>
+<div class="pan gOv fsWrap"><h3>🥚 Cycle ovarien animé</h3><button class="fsBtn" onclick="fs(this.parentElement)">⛶</button><svg id="ovarySvg" viewBox="0 0 300 300" style="width:100%;background:#0e1b2a;border-radius:10px"></svg></div>
+<div class="pan gCoupe fsWrap"><h3> Coupe d'utérus animée</h3><button class="fsBtn" onclick="fs(this.parentElement)">⛶</button><svg id="coupeSvg" viewBox="0 0 300 300" style="width:100%;background:#0d1726;border-radius:10px"></svg><p class="legende">Glandes, artères spiralées et menstruation animées en temps réel</p></div>
+<div class="pan gPhotos"><h3>🔬 Observations microscopiques synchronisées</h3>
+<div class="grille" style="grid-template-columns:1fr 1fr">
+<div class="imgWrap"><img class="photo" id="photoOvaire" src="" alt="Ovaire"><button class="fsBtn" onclick="fs(this.previousElementSibling)">⛶</button><p class="legende" id="legOvaire"></p></div>
+<div class="imgWrap"><img class="photo" id="photoEndo" src="" alt="Endomètre"><button class="fsBtn" onclick="fs(this.previousElementSibling)">⛶</button><p class="legende" id="legEndo"></p></div></div></div>
+<div class="pan gFlash"><h3>🧠 Ce qui se passe</h3><p id="expliqueTxt" style="font-size:.9rem"></p></div>
+</div></div>
+</section>
+<!-- DOC3 -->
+<section id="doc3">
+<div class="carte"><h2>💊 Doc 3 : effet de la pilule contraceptive</h2>
+<p>La pilule est le moyen de contraception le plus utilisé en France. Pour être efficace, elle doit être prise selon des consignes précises. <b>Compare les deux cycles ci-dessous.</b></p>
+<div class="grille" style="grid-template-columns:1.1fr .9fr;align-items:center">
+<div>
+<div id="plaquette" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:420px;margin:12px auto"></div>
+<p id="infoPlaquette" class="legende"></p>
+</div>
+<div class="imgWrap"><img class="photo" src="https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/38d3c3574-291f-4e78-b632-91e13a370f344787.png" alt="Vraie photo de plaquette de pilule"><button class="fsBtn" onclick="fs(this.previousElementSibling)">⛶</button><p class="legende">📷 Photo réelle : plaquette de pilule (21 comprimés actifs + 7 placebos)</p></div>
+</div>
+<h3>📊 Comparaison des cycles : avec ou sans pilule</h3>
+<div class="grille" style="grid-template-columns:1fr 1fr">
+<div class="pan fsWrap"><h3 style="color:#7ae582">Sans pilule</h3><button class="fsBtn" onclick="fs(this.parentElement)">⛶</button><svg id="gSans" viewBox="0 0 380 260" style="width:100%;background:#0e1b2a;border-radius:10px"></svg></div>
+<div class="pan fsWrap"><h3 style="color:#ff9b9b">Avec pilule</h3><button class="fsBtn" onclick="fs(this.parentElement)">⛶</button><svg id="gAvec" viewBox="0 0 380 260" style="width:100%;background:#0e1b2a;border-radius:10px"></svg></div>
+</div>
+<h3>🔬 Épaisseur de la muqueuse utérine : photos microscopiques + schéma comparatif</h3>
+<div class="grille" style="grid-template-columns:1fr 1fr">
+<div class="imgWrap"><img class="photo" src="https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/5153c2106-c850-4352-9017-34705bf96c051996.png" alt="Endomètre épais sécrétoire"><button class="fsBtn" onclick="fs(this.previousElementSibling)">⛶</button><p class="legende">SANS pilule (J20) : muqueuse <b>épaisse et sécrétoire</b> → nidation possible</p></div>
+<div class="imgWrap"><img class="photo" src="https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/3153c2106-c850-4352-9017-34705bf96c056778.png" alt="Endomètre mince atrophique"><button class="fsBtn" onclick="fs(this.previousElementSibling)">⛶</button><p class="legende">AVEC pilule : muqueuse <b>mince, atrophique</b> → nidation impossible</p></div>
+</div>
+<div class="fsWrap" style="margin-top:10px"><button class="fsBtn" onclick="fs(this.parentElement)">⛶</button>
+<svg id="compEndo" viewBox="0 0 620 175" style="width:100%;background:#0e1b2a;border-radius:12px"></svg></div>
+<div class="quizFlash"><b>❓ Décris l'effet de la pilule sur l'appareil génital féminin :</b><div id="repDoc3"></div><p class="feedback" id="fbDoc3"></p></div>
+</div>
+</section>
+<!-- BILAN -->
+<section id="bilan">
+<div id="lockBox" class="carte" style="text-align:center">
+<h2>🔒 Bilan verrouillé</h2>
+<p>Entre le <b>code correction</b> donné par le professeur pour accéder à l'essentiel à retenir.</p>
+<input id="codeInput" type="password" maxlength="4" inputmode="numeric" onkeydown="if(event.key==='Enter')deverrouille()">
+<button style="background:var(--rose);border:none;color:#fff;border-radius:10px;padding:10px 18px;cursor:pointer" onclick="deverrouille()">Déverrouiller</button>
+<p id="lockMsg" class="feedback"></p>
+</div>
+<div id="bilanContent" style="display:none">
+<div class="carte"><h2>📝 BILAN — l'essentiel à retenir (correction)</h2>
+<div class="bilanCard"><b>1️⃣ Rôle des hormones ovariennes (Docs 1 & 2) :</b> les <b>œstrogènes</b>, sécrétés par le follicule en maturation, font <b>proliférer l'endomètre</b> ; la <b>progestérone</b>, sécrétée par le <b>corps jaune</b> après l'ovulation, rend la muqueuse <b>sécrétoire</b> (prête à la nidation). Sans ovaires (ovariectomie), l'utérus s'atrophie : ce sont donc les hormones ovariennes qui <b>synchronisent le cycle utérin sur le cycle ovarien</b> (pic de LH = ovulation J14).</div>
+<div class="bilanCard"><b>2️⃣ Effet de la pilule (Doc 3) :</b>
+<ul class="obj">
+<li>Rétrocontrôle négatif sur l'hypophyse → <b>pas de pic de LH</b> (ni de FSH).</li>
+<li>Sans pic de LH → <b>pas d'ovulation</b> (follicule bloqué, pas de corps jaune).</li>
+<li><b>Endomètre mince</b> → nidation impossible ; glaire cervicale épaissie → spermatozoïdes bloqués.</li>
+</ul></div>
+<div class="bilanCard"><b>✍️ Réponses attendues :</b><br>
+1) Les œstrogènes stimulent la prolifération de la muqueuse utérine et la progestérone la rend sécrétoire : les hormones ovariennes synchronisent ainsi les cycles ovarien et utérin.<br>
+2) La pilule maintient un taux hormonal constant qui inhibe FSH/LH : sans pic de LH, pas d'ovulation ; l'endomètre reste mince, inapte à la nidation.</div>
+</div></div>
+</section>
+<!-- QUIZ -->
+<section id="quiz">
+<div class="carte"><h2>🏆 Quiz final (10 questions)</h2>
+<div id="zoneQuiz"></div><p id="scoreFinal"></p>
+<div style="text-align:center"><button style="background:var(--rose);border:none;color:#fff;border-radius:10px;padding:10px 18px;cursor:pointer" onclick="initQuiz()">🔄 Recommencer</button></div>
+</div>
+</section>
+</main>
+<footer>Activité pédagogique SVT — SVG/Three.js interactifs · photos microscopiques et anatomiques : sources publiques.</footer>
+<script>
+/* ===== DONNÉES ===== */
+const N={OEST:[10,12,14,18,25,35,50,65,80,90,96,92,80,60,42,36,42,52,62,66,60,50,40,30,25,20,15,12],
+PROG:[5,5,5,5,5,5,5,5,5,5,5,6,8,10,20,35,50,65,80,90,88,80,65,50,35,20,10,5],
+LH:[8,8,8,8,8,8,8,8,8,8,10,14,55,95,40,14,10,9,9,9,9,9,9,9,9,8,8,8],
+FSH:[14,13,12,12,11,11,11,11,11,11,13,17,45,70,30,15,12,10,10,10,10,10,10,10,11,12,13,14]};
+const P={OEST:Array(28).fill(15),PROG:Array(28).fill(6),LH:Array(28).fill(7),FSH:Array(28).fill(9)};
+const epN=[11,8,5,3,2,3,4,5,6,7,8,9,10,11,11.5,12,12.5,13,13.5,13.5,13.5,13,13,13,13,13,13,12.5];
+let mode='normal',jour=1,timer=null;
+const IMG={ovDeb:['https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/3153c2106-c850-4352-9017-34705bf96c052576.png','Coupe d\'ovaire : follicules en développement (×40)'],
+ovFoll:['https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/4153c2106-c850-4352-9017-34705bf96c052619.png','Follicule de De Graaf : thèque, granulosa, cumulus (×100)'],
+ovOvul:['https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/3153c2106-c850-4352-9017-34705bf96c055174.png','Follicule mûr avant ovulation : antre + ovocyte'],
+ovCL:['https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/1153c2106-c850-4352-9017-34705bf96c057677.png','Corps jaune : cellules sécrétrices (progestérone)'],
+enMens:['https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/4153c2106-c850-4352-9017-34705bf96c054625.png','Menstruation : muqueuse disloquée, hémorragie (×200)'],
+enProl:['https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/5153c2106-c850-4352-9017-34705bf96c056438.png','Proliférative (œstrogènes) : glandes droites (×100)'],
+enSec:['https://image.qwenlm.ai/public_source/36580604-2a0f-48de-ac95-66c48676db46/5153c2106-c850-4352-9017-34705bf96c051996.png','Sécrétoire (progestérone) : glandes développées (×100)']};
+function phases(d){
+ if(mode==='pilule')return{ov:'Follicule bloqué',ut:'Endomètre mince',ev:'Pilule : hormones constantes → le cycle ovarien est mis au repos.',tag:'#8899aa'};
+ if(d<=5)return{ov:'Phase folliculaire débutante',ut:'MENSTRUATION',ev:'Le corps jaune dégénère → chute hormonale → l\'endomètre se desquame (règles).',tag:'#e0526f'};
+ if(d<14)return{ov:'Phase folliculaire',ut:'PROLIFÉRATIVE',ev:'Le follicule mûrit et sécrète des œstrogènes → l\'endomètre s\'épaissit (glandes droites).',tag:'#5aa9e6'};
+ if(d===14)return{ov:'OVULATION (pic de LH)',ut:'Fin de prolifération',ev:'Le pic de LH rompt le follicule : l\'ovule est libéré dans la trompe.',tag:'#ff5d5d'};
+ return{ov:'Phase lutéale (corps jaune)',ut:'SÉCRÉTOIRE',ev:'Le corps jaune sécrète progestérone → endomètre sécrétoire prêt à la nidation.',tag:'#f4b942'};}
+function voir(id,b){document.querySelectorAll('section').forEach(s=>s.classList.remove('visible'));document.getElementById(id).classList.add('visible');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('actif'));b.classList.add('actif');
+ if(id==='doc2'){setTimeout(()=>{if(!threeInit){init3D();}else{resize3D();}safe(()=>maj3D(jour));},60);}}
+function safe(f){try{f();}catch(e){console.error(e);}}
+function smooth01(t){t=Math.max(0,Math.min(1,t));return t*t*(3-2*t);}
+/* ===== PLEIN ÉCRAN ===== */
+function fs(el){if(!el)return;if(el.requestFullscreen)el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen();else if(el.msRequestFullscreen)el.msRequestFullscreen();}
+document.addEventListener('fullscreenchange',()=>safe(resize3D));
+document.addEventListener('webkitfullscreenchange',()=>safe(resize3D));
+/* ===== DOC1 souris + SERINGUE ===== */
+const EXPS=[
+{t:'Souris normale (témoin)',u:'Uterus développé, muqueuse épaisse, cycles réguliers → le fonctionnement utérin dépend des ovaires.',s:1,ov:true,leg:'Uterus développé, cycles réguliers'},
+{t:'Souris ovariectomisée (ablation des ovaires)',u:'Atrophie de l\'utérus et de sa muqueuse, arrêt des cycles → les hormones ovariennes sont indispensables.',s:.42,ov:false,leg:'Uterus atrophié, cycles stoppés'},
+{t:'Ovariectomisée + injection d\'œstrogènes',u:'La muqueuse utérine prolifère à nouveau → les œstrogènes stimulent l\'endomètre.',s:.8,ov:false,leg:'Injection d\'œstrogènes : muqueuse en prolifération'},
+{t:'Ovariectomisée + œstrogènes + progestérone',u:'Développement complet, muqueuse sécrétoire → la progestérone complète l\'action des œstrogènes.',s:1,ov:false,leg:'Injections : muqueuse épaisse, sécrétoire'}];
+function seringue(x,y,rot,coul,nom){
+ return '<g transform="translate('+x+' '+y+') rotate('+rot+')"><g class="syrAnim">'+
+ '<rect x="-22" y="-2" width="16" height="4" fill="#7d8797"/>'+
+ '<rect class="pist" x="-8" y="-6.5" width="6" height="13" fill="#5b6675"/>'+
+ '<rect x="-2" y="-7" width="38" height="14" rx="3" fill="#eef4fb" stroke="#8fa0b5" opacity=".95"/>'+
+ '<rect class="liq" x="0" y="-5" width="32" height="10" fill="'+coul+'"/>'+
+ '<rect x="36" y="-1.4" width="16" height="2.8" fill="#b8c4d4"/>'+
+ '<text x="6" y="-11" fill="'+coul+'" font-size="9" font-weight="bold">'+nom+'</text>'+
+ '</g></g>';}
+function gouttes(coul,pts){let h='<g>';pts.forEach((p,i)=>{h+='<circle class="goutte" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(2.5+(i%2))+'" fill="'+coul+'" style="animation-delay:'+(0.15*i)+'s"/>';});return h+'</g>';}
+function expSouris(i,b){document.querySelectorAll('.boutonsExp button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');
+const e=EXPS[i],g=document.getElementById('uterusG');
+g.setAttribute('transform','translate(150 150) scale('+e.s+') translate(-150 -150)');
+g.setAttribute('opacity',e.s<.5?.55:1);
+document.getElementById('ovG').style.display=e.ov?'':'none';
+document.getElementById('ovD').style.display=e.ov?'':'none';
+document.getElementById('ovX').style.display=e.ov?'none':'';
+document.getElementById('svgLegende').textContent=e.leg;
+document.getElementById('etatSouris').innerHTML='<b>'+e.t+'</b><br>'+e.u;
+const sg=document.getElementById('seringues');
+if(i===2){sg.style.display='';sg.innerHTML=seringue(98,64,38,'#ff8fa8','ŒSTROGÈNES')+gouttes('#ff8fa8',[[146,102],[154,112],[139,96]]);}
+else if(i===3){sg.style.display='';sg.innerHTML=seringue(98,58,38,'#ff8fa8','ŒSTROGÈNES')+seringue(86,106,16,'#f4b942','PROGESTÉRONE')+gouttes('#ff8fa8',[[146,100],[154,110]])+gouttes('#f4b942',[[142,124],[150,132]]);}
+else sg.style.display='none';}
+/* ===== GRAPHIQUE principal ===== */
+const W=760,H=300,L=46,R=12,T=14,B=40;
+const x=d=>L+(d-1)*(W-L-R)/27,y=v=>T+(100-v)*(H-T-B)/100;
+function trace(cle,coul){const D=(mode==='pilule'?P:N)[cle];let s='';D.forEach((v,i)=>{s+=(i?'L':'M')+x(i+1)+' '+y(v)+' ';});return '<path d="'+s+'" fill="none" stroke="'+coul+'" stroke-width="3"/>';}
+function buildGraph(){let g='';
+g+='<rect x="'+x(1)+'" y="'+(H-B)+'" width="'+(x(5)-x(1))+'" height="7" fill="#e0526f"/><rect x="'+x(6)+'" y="'+(H-B)+'" width="'+(x(14)-x(6))+'" height="7" fill="#5aa9e6"/><rect x="'+x(15)+'" y="'+(H-B)+'" width="'+(x(28)-x(15))+'" height="7" fill="#f4b942"/>';
+[1,7,14,21,28].forEach(d=>{g+='<line x1="'+x(d)+'" y1="'+T+'" x2="'+x(d)+'" y2="'+(H-B)+'" stroke="#2a3550"/><text x="'+x(d)+'" y="'+(H-12)+'" fill="#9ab" font-size="11" text-anchor="middle">J'+d+'</text>';});
+g+=trace('FSH','#7ae582')+trace('LH','#5aa9e6')+trace('PROG','#f4b942')+trace('OEST','#e0526f');
+g+='<line id="cursor" x1="'+x(1)+'" y1="'+T+'" x2="'+x(1)+'" y2="'+(H-B)+'" stroke="#fff" stroke-dasharray="4 3"/>';
+['OEST:#e0526f','PROG:#f4b942','LH:#5aa9e6','FSH:#7ae582'].forEach(p=>{const k=p.split(':')[0];g+='<circle id="pt'+k+'" r="5" fill="'+p.split(':')[1]+'" stroke="#fff"/>';});
+document.getElementById('graphSvg').innerHTML=g;}
+/* ===== CYCLE OVARIEN 2D ===== */
+function pol(cx,cy,r,deg){const a=deg*Math.PI/180;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+function arcP(cx,cy,r,d1,d2){const p1=pol(cx,cy,r,d1),p2=pol(cx,cy,r,d2);return 'M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A'+r+' '+r+' 0 '+((d2-d1)>180?1:0)+' 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1);}
+function buildOvary(){let h='<defs><radialGradient id="gOvB"><stop offset="0%" stop-color="#f7d98b"/><stop offset="100%" stop-color="#d99a2b"/></radialGradient><radialGradient id="gCL"><stop offset="0%" stop-color="#ffe08a"/><stop offset="100%" stop-color="#e69b00"/></radialGradient></defs>';
+h+='<path d="'+arcP(150,150,128,-90,90)+'" stroke="#5aa9e6" stroke-width="7" fill="none" opacity=".5" stroke-linecap="round"/>';
+h+='<path d="'+arcP(150,150,128,90,270)+'" stroke="#f4b942" stroke-width="7" fill="none" opacity=".5" stroke-linecap="round"/>';
+h+='<circle cx="150" cy="278" r="7" fill="#ff5d5d"/><text x="150" y="297" fill="#ff9b9b" font-size="11" text-anchor="middle">OVULATION (J14)</text>';
+h+='<text x="238" y="30" fill="#9cd2ff" font-size="11">Phase folliculaire</text><text x="18" y="30" fill="#ffe08a" font-size="11">Phase lutéale</text>';
+h+='<ellipse cx="150" cy="150" rx="100" ry="82" fill="url(#gOvB)" stroke="#b07d1e" stroke-width="2"/>';
+[[120,120,4],[175,130,3],[140,180,3.5],[185,175,4]].forEach(f=>{h+='<circle cx="'+f[0]+'" cy="'+f[1]+'" r="'+f[2]+'" fill="#fff3d1" stroke="#c98a00" stroke-width="1"/>';});
+h+='<g id="ovDyn"></g><line id="ovPtr" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><circle id="ovKnob" r="5" fill="#fff"/>';
+document.getElementById('ovarySvg').innerHTML=h;}
+function follicle2(x,y,r){let s='<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="#bfe3f7" stroke="#5aa9e6" stroke-width="2"/>';
+if(r>9)s+='<circle cx="'+x+'" cy="'+(y+r*.25)+'" r="'+(r*.55)+'" fill="#e8f7ff"/>';
+s+='<circle cx="'+x+'" cy="'+(y-r*.25)+'" r="'+Math.max(2,r*.22)+'" fill="#fff" stroke="#5aa9e6" stroke-width="1.5"/>';return s;}
+function majOvaire(d){const g=document.getElementById('ovDyn');if(!g)return;let h='';
+const deg=-90+(d-1)/28*360,a=deg*Math.PI/180;
+const cx=150+Math.cos(a)*78,cy=150+Math.sin(a)*62;
+document.getElementById('ovPtr').setAttribute('x1',150);document.getElementById('ovPtr').setAttribute('y1',150);
+document.getElementById('ovPtr').setAttribute('x2',150+Math.cos(a)*120);document.getElementById('ovPtr').setAttribute('y2',150+Math.sin(a)*100);
+document.getElementById('ovKnob').setAttribute('cx',150+Math.cos(a)*128);document.getElementById('ovKnob').setAttribute('cy',150+Math.sin(a)*108);
+if(mode==='pilule'){h+=follicle2(cx,cy,5)+'<text x="150" y="155" fill="#fff" font-size="11" text-anchor="middle">Follicule au repos</text><text x="150" y="170" fill="#ffb3b3" font-size="10" text-anchor="middle">(pas de maturation)</text>';}
+else if(d<=13){h+=follicle2(cx,cy,5+(d-1)/12*21);}
+else if(d===14){h+='<circle cx="'+cx+'" cy="'+cy+'" r="24" fill="none" stroke="#5aa9e6" stroke-width="2" stroke-dasharray="5 4"/><circle cx="150" cy="252" r="6" fill="#fff" stroke="#5aa9e6" stroke-width="2"/><circle cx="150" cy="252" r="10" fill="none" stroke="#fff" stroke-dasharray="2 3"/><path d="M134 244 L126 238 M166 244 L174 238" stroke="#fff" stroke-width="2"/>';}
+else if(d<=26){const s=Math.max(.2,Math.sin(Math.PI*(d-14)/12)),r=10+15*s;
+h+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="url(#gCL)" stroke="#c98a00" stroke-width="2.5" stroke-dasharray="5 3"/>';
+if(d>23)h+='<text x="'+cx+'" y="'+(cy+4)+'" font-size="9" fill="#7a5a00" text-anchor="middle">dégénérescence</text>';}
+else{h+='<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#f5f0e6" stroke="#bbb" stroke-width="1.5"/><text x="'+cx+'" y="'+(cy+20)+'" font-size="9" fill="#ddd" text-anchor="middle">corps blanc</text>';}
+g.innerHTML=h;}
+/* ===== COUPE D'UTÉRUS HAUTE QUALITÉ (boucle temps réel) ===== */
+const C_OUT='M150 26 C96 30 74 92 82 134 C88 170 120 192 141 198 L141 216 L159 216 L159 198 C180 192 212 170 218 134 C226 92 204 30 150 26 Z';
+const CAV2='M150 54 L124 140 Q150 162 176 140 Z';
+const ED_A=[150,54],ED_BL=[124,140],ED_BR=[176,140];
+let dispC=1,coupeT=0,fluxOff=0,fragParts=[],dropParts=[];
+function epaisseur(d){if(mode==='pilule')return .18;if(d<=5)return .18;if(d<=14)return .2+.5*(d-5)/9;if(d<=22)return .7+.3*(d-14)/8;return Math.max(.18,1-.55*(d-22)/6);}
+function thFloat(d){return epaisseur(d);}
+function ptSur(A,B,t){return[A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t];}
+function normOut(A,B,side){const dx=B[0]-A[0],dy=B[1]-A[1];const l=Math.hypot(dx,dy);return side==='L'?[-dy/l,dx/l]:[dy/l,-dx/l];}
+function glandPath(p,nv,glen,sec,sway){
+let dp='M'+p[0].toFixed(1)+' '+p[1].toFixed(1);const perp=[-nv[1],nv[0]];
+if(sec){let px=p[0],py=p[1];for(let k=1;k<=4;k++){const gx=p[0]+nv[0]*glen*k/4+perp[0]*((k%2?1:-1)*(2.5+sway));const gy=p[1]+nv[1]*glen*k/4+perp[1]*((k%2?1:-1)*(2.5+sway));dp+=' L'+gx.toFixed(1)+' '+gy.toFixed(1);px=gx;py=gy;}return{d:dp,tx:px,ty:py};}
+const tx=p[0]+nv[0]*glen+perp[0]*sway,ty=p[1]+nv[1]*glen+perp[1]*sway;
+dp+=' L'+tx.toFixed(1)+' '+ty.toFixed(1);return{d:dp,tx,ty};}
+function arteryPath(p,nv,w,amp){
+const po=[p[0]+nv[0]*(w/2+5),p[1]+nv[1]*(w/2+5)],pi=[p[0]-nv[0]*3,p[1]-nv[1]*3],perp=[-nv[1],nv[0]];
+let d='M'+po[0].toFixed(1)+' '+po[1].toFixed(1);
+for(let k=1;k<=7;k++){const u=k/7;const bx=po[0]+(pi[0]-po[0])*u+perp[0]*amp*(k%2?1:-1);const by=po[1]+(pi[1]-po[1])*u+perp[1]*amp*(k%2?1:-1);d+=' L'+bx.toFixed(1)+' '+by.toFixed(1);}
+return d;}
+function buildCoupe(){const h=[];
+h.push('<defs>');
+h.push('<linearGradient id="gMyo" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef9db2"/><stop offset="55%" stop-color="#c96a80"/><stop offset="100%" stop-color="#8e2f48"/></linearGradient>');
+h.push('<linearGradient id="gEndo" x1="0" y1="0" x2="0" y2="1"><stop id="eSt1" offset="0%" stop-color="#ffb9c9"/><stop id="eSt2" offset="100%" stop-color="#e58ba4"/></linearGradient>');
+h.push('<radialGradient id="gGlow"><stop id="gl1" offset="0%" stop-color="#ff8fb0" stop-opacity=".55"/><stop offset="100%" stop-color="#ff8fb0" stop-opacity="0"/></radialGradient>');
+h.push('<pattern id="cellDot" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff" opacity=".08"/><circle cx="6" cy="6" r=".8" fill="#5f1e30" opacity=".16"/></pattern>');
+h.push('<clipPath id="clipCav"><path d="'+CAV2+'"/><rect x="143" y="140" width="14" height="126"/></clipPath>');
+h.push('</defs>');
+h.push('<ellipse id="glowU" cx="150" cy="140" rx="118" ry="132" fill="url(#gGlow)"/>');
+h.push('<path d="M143 216 L143 260 Q150 268 157 260 L157 216 Z" fill="#b0556c" stroke="#7e2440" stroke-width="1.5"/>');
+h.push('<path d="'+C_OUT+'" fill="url(#gMyo)" stroke="#5f1e30" stroke-width="2.5"/>');
+h.push('<path d="'+C_OUT+'" fill="url(#cellDot)"/>');
+h.push('<g stroke="#a94a63" stroke-width="1.4" fill="none" opacity=".55"><path d="M96 70 Q150 96 204 70"/><path d="M90 100 Q150 128 210 100"/><path d="M94 132 Q150 158 206 132"/><path d="M112 164 Q150 184 188 164"/></g>');
+h.push('<ellipse cx="132" cy="52" rx="34" ry="14" fill="#ffffff" opacity=".16" transform="rotate(-18 132 52)"/>');
+h.push('<rect x="146" y="196" width="8" height="22" fill="#6d1f33"/>');
+h.push('<path id="endoStroke" d="'+CAV2+'" fill="none" stroke="url(#gEndo)" stroke-width="12" stroke-linejoin="round"/>');
+h.push('<g id="arteriesG"></g><g id="glandesG"></g>');
+h.push('<path id="glandStroke" d="'+CAV2+'" fill="none" stroke="#ffd9e2" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 5" opacity=".65"/>');
+h.push('<path id="cavFill" d="'+CAV2+'" fill="#3f0913"/>');
+h.push('<ellipse id="cavBlood" cx="150" cy="118" rx="20" ry="34" fill="#8f1220" opacity="0"/>');
+h.push('<g id="fragG" clip-path="url(#clipCav)"></g>');
+h.push('<path id="flux1" d="M147 200 Q149 232 148 262" stroke="#c1121f" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-dasharray="9 13" opacity="0"/>');
+h.push('<path id="flux2" d="M153 200 Q151 232 152 262" stroke="#a4161a" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="7 15" opacity="0"/>');
+h.push('<g id="dropsG"></g>');
+h.push('<g><line x1="266" y1="60" x2="266" y2="190" stroke="#9ab" stroke-width="2"/>');
+for(let m=0;m<=14;m+=2){h.push('<line x1="262" y1="'+(190-m*9)+'" x2="270" y2="'+(190-m*9)+'" stroke="#9ab" stroke-width="1"/>');}
+h.push('<polygon id="gaugeArr" points="256,180 266,175 266,185" fill="#f4b942"/>');
+h.push('<text id="mmTxt" x="266" y="208" fill="#f4b942" font-size="11" font-weight="bold" text-anchor="middle">≈ 2 mm</text></g>');
+h.push('<rect id="badgeR" x="8" y="8" rx="11" width="150" height="22" fill="#3a7ca5"/><text id="badgeT" x="83" y="23" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">PHASE PROLIFÉRATIVE</text>');
+const lab=(x1,y1,x2,y2,tx)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="#9ab" stroke-width="1"/><text x="'+x2+'" y="'+(y2+4)+'" fill="#cfe3ff" font-size="10" paint-order="stroke" stroke="#0d1726" stroke-width="3">'+tx+'</text>';
+h.push(lab(86,84,20,60,'myomètre'));
+h.push(lab(124,128,18,148,'endomètre'));
+h.push(lab(154,96,222,66,'cavité utérine'));
+h.push(lab(159,232,216,244,'vagin'));
+document.getElementById('coupeSvg').innerHTML=h.join('');
+for(let i=0;i<16;i++)fragParts.push({x:0,y:0,vx:0,vy:0,rot:0,vr:0,s:1,alive:false});
+for(let i=0;i<6;i++)dropParts.push({x:150,y:266,vy:0,alive:false});}
+function startCoupeLoop(){let last=performance.now();
+(function loop(now){requestAnimationFrame(loop);
+const dt=Math.min(.05,(now-last)/1000);last=now;coupeT+=dt;
+let diff=jour-dispC;if(diff>14)diff-=28;if(diff<-14)diff+=28;
+dispC+=diff*Math.min(1,dt*7);
+let dd=dispC;while(dd>28)dd-=28;while(dd<1)dd+=28;
+updateCoupe(dd,coupeT,dt);})(performance.now());}
+function updateCoupe(dd,t,dt){
+const th=epaisseur(dd);
+const mens=(dd<=5.3&&mode!=='pilule');
+const mensS=mens?Math.min(1,(5.3-dd)/4+.6):0;
+const sec=(dd>=15&&mode!=='pilule');
+let phase,phCol;
+if(mode==='pilule'){phase='SOUS PILULE 💊';phCol='#55607a';}
+else if(mens){phase='MENSTRUATION 🩸';phCol='#c1121f';}
+else if(dd<13.6){phase='PHASE PROLIFÉRATIVE';phCol='#3a7ca5';}
+else if(dd<15.4){phase='OVULATION J14 💥';phCol='#b34700';}
+else{phase='PHASE SÉCRÉTOIRE';phCol='#b98a1a';}
+const bR=document.getElementById('badgeR'),bT=document.getElementById('badgeT');
+bR.setAttribute('fill',phCol);bR.setAttribute('width',phase.length*6.8+18);bT.textContent=phase;bT.setAttribute('x',8+(phase.length*6.8+18)/2);
+const eCols=mens?['#7e1d2c','#5e1220']:(mode==='pilule'?['#e7c3cf','#d99aac']:(dd<13.6?['#ffb9c9','#e58ba4']:['#f09cae','#c2405e']));
+document.getElementById('eSt1').setAttribute('stop-color',eCols[0]);
+document.getElementById('eSt2').setAttribute('stop-color',eCols[1]);
+const w=8+30*th;
+const eS=document.getElementById('endoStroke');eS.setAttribute('stroke-width',w);
+const gS=document.getElementById('glandStroke');
+gS.setAttribute('stroke-width',Math.max(2.5,w*.32));
+gS.setAttribute('stroke-dasharray',mens?'1 9':(sec?'2 4':'6 5'));
+gS.setAttribute('opacity',mens?.3:(sec?.8:.65));
+document.getElementById('cavFill').setAttribute('fill',mens?'#6f0e1c':'#3f0913');
+const cb=document.getElementById('cavBlood');cb.setAttribute('opacity',(mensS*.9).toFixed(2));cb.setAttribute('ry',(34+5*Math.sin(t*2)).toFixed(1));
+let gh='',ah='';
+const n=Math.round(2+th*4);
+[['L',ED_A,ED_BL],['R',ED_A,ED_BR]].forEach(sd=>{const side=sd[0],A=sd[1],B=sd[2];const nv=normOut(A,B,side);
+for(let i=0;i<n;i++){const tt=.15+.7*i/Math.max(1,n-1);const p=ptSur(A,B,tt);
+const glen=(6+26*th)*(.8+.2*Math.sin(i*2.3+(side==='R'?1.2:0)));
+const sway=Math.sin(t*2.2+i*1.7+(side==='R'?.8:0))*1.8;
+const g=glandPath(p,nv,glen,sec&&!mens,sway);
+gh+='<path d="'+g.d+'" stroke="#ffd9e2" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="'+(mens?.35:.95)+'"/>';
+if(sec&&!mens){const bo=.55+.45*Math.sin(t*3+i);gh+='<circle cx="'+g.tx.toFixed(1)+'" cy="'+g.ty.toFixed(1)+'" r="2.8" fill="#fff0f3" opacity="'+bo.toFixed(2)+'"/>';}
+[.32,.66].forEach((ta,ai)=>{const pa=ptSur(A,B,ta);
+const amp=(sec?3.2:1.8)+(mens?1.5*Math.sin(t*18+i+ai):0);
+ah+='<path d="'+arteryPath(pa,nv,w,amp)+'" stroke="#ff4d5a" stroke-width="2" fill="none" stroke-linecap="round" opacity="'+(mens?(.5+.4*Math.abs(Math.sin(t*12+i))).toFixed(2):'.85')+'"/>';});}});
+document.getElementById('glandesG').innerHTML=gh;
+document.getElementById('arteriesG').innerHTML=ah;
+let fg='';
+fragParts.forEach(p=>{
+if(mens&&!p.alive&&Math.random()<dt*2.2){p.alive=true;p.x=132+Math.random()*36;p.y=66+Math.random()*70;p.vx=(Math.random()-.5)*14;p.vy=6+Math.random()*14;p.rot=Math.random()*360;p.vr=(Math.random()-.5)*180;p.s=.7+Math.random()*.9;}
+if(p.alive){p.vy+=95*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;p.rot+=p.vr*dt;
+if(p.y>256){p.alive=false;}
+else fg+='<path d="M-3 -2 L2 -3 L3 2 L-2 3 Z" fill="#a4161a" transform="translate('+p.x.toFixed(1)+' '+p.y.toFixed(1)+') rotate('+p.rot.toFixed(0)+') scale('+p.s.toFixed(2)+')"/>';}});
+document.getElementById('fragG').innerHTML=fg;
+fluxOff-=dt*46;
+const f1=document.getElementById('flux1'),f2=document.getElementById('flux2');
+f1.setAttribute('opacity',(mensS*.9).toFixed(2));f2.setAttribute('opacity',(mensS*.8).toFixed(2));
+f1.setAttribute('stroke-dashoffset',fluxOff.toFixed(1));f2.setAttribute('stroke-dashoffset',(fluxOff*1.3).toFixed(1));
+let dg='';
+dropParts.forEach(dp=>{
+if(mensS>.3&&!dp.alive&&Math.random()<dt*1.6){dp.alive=true;dp.x=147+Math.random()*6;dp.y=264;dp.vy=10+Math.random()*20;}
+if(dp.alive){dp.vy+=140*dt;dp.y+=dp.vy*dt;
+if(dp.y>300)dp.alive=false;
+else dg+='<circle cx="'+dp.x.toFixed(1)+'" cy="'+dp.y.toFixed(1)+'" r="2.6" fill="#c1121f" opacity="'+Math.max(0,1-(dp.y-264)/34).toFixed(2)+'"/>';}});
+document.getElementById('dropsG').innerHTML=dg;
+const mm=Math.round(1+13*th),yArr=190-mm*9;
+document.getElementById('gaugeArr').setAttribute('points','256,'+yArr+' 266,'+(yArr-5)+' 266,'+(yArr+5));
+document.getElementById('mmTxt').textContent='≈ '+mm+' mm';
+document.getElementById('gl1').setAttribute('stop-color',phCol);
+document.getElementById('glowU').setAttribute('opacity',(.5+.18*Math.sin(t*1.3)).toFixed(2));}
+function majCoupe(d){/* la boucle temps réel gère tout */}
+/* ===== 3D HAUTE QUALITÉ ===== */
+let threeInit=false,scene,camera,renderer,groupe,uterusGroup,endoMesh,cavMesh,uterusMat,endoMat,cavMat,tubeMat,ovMat;
+let follicle,folGlow,ovocyte,cl,clGlow,uterusAura,flashLight,bloodParts=[],trail=[],dispDay=1;
+let rotX=0,rotY=0,dragging=false,lpx=0,lpy=0,camZ=14,camZT=14;
+function glowTexture(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c);}
+function bez(p0,p1,p2,t){const u=1-t;return new THREE.Vector3(u*u*p0.x+2*u*t*p1.x+t*t*p2.x,u*u*p0.y+2*u*t*p1.y+t*t*p2.y,u*u*p0.z+2*u*t*p1.z+t*t*p2.z);}
+const OV0=new THREE.Vector3(3.42,.15,.35),OV1=new THREE.Vector3(3.98,.85,.5),OV2=new THREE.Vector3(3.5,1.25,.28);
+function makeOvary(){const g=new THREE.SphereGeometry(.72,30,24);const p=g.attributes.position;
+for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);const n=1+.07*Math.sin(px*9.1+py*7.3)+.05*Math.sin(pz*8.2+py*5.7);p.setXYZ(i,px*n,py*n,pz*n);}
+g.computeVertexNormals();const m=new THREE.Mesh(g,ovMat);m.scale.set(1,.72,.72);return m;}
+function buildTube(s){
+const pts=[[1.55,1.35,0],[2.5,1.9,.15],[3.35,1.55,.25],[3.95,.75,.2],[3.72,-.02,.14]].map(p=>new THREE.Vector3(p[0]*s,p[1],p[2]));
+const cur=new THREE.CatmullRomCurve3(pts);
+groupe.add(new THREE.Mesh(new THREE.TubeGeometry(cur,48,.14,10),tubeMat));
+const end=pts[4],ovC=new THREE.Vector3(3.5*s,-.55,.15);
+const base=new THREE.Vector3().subVectors(ovC,end).normalize();
+const up=new THREE.Vector3(0,1,0);
+for(let k=-3;k<=3;k++){const dir=base.clone().applyAxisAngle(new THREE.Vector3(0,0,1),k*.26);
+const len=.5+(k%2?.12:0);
+const cone=new THREE.Mesh(new THREE.ConeGeometry(.045,len,6),tubeMat);
+cone.quaternion.setFromUnitVectors(up,dir);
+cone.position.copy(end).add(dir.clone().multiplyScalar(len*.5));
+groupe.add(cone);}}
+function init3D(){if(threeInit)return;const cv=document.getElementById('canvas3d');if(!cv)return;
+if(!window.THREE){cv.outerHTML='<p class="legende">3D indisponible : connexion internet requise pour Three.js.</p>';threeInit=true;return;}
+const w=cv.clientWidth||cv.parentElement.clientWidth||520,h=cv.clientHeight||300;
+renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(w,h,false);
+renderer.localClippingEnabled=true;
+renderer.outputEncoding=THREE.sRGBEncoding;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.12;
+scene=new THREE.Scene();scene.background=new THREE.Color(0x0d1726);
+scene.fog=new THREE.FogExp2(0x0d1726,.015);
+camera=new THREE.PerspectiveCamera(42,w/h,.1,100);camera.position.set(0,.4,14);
+scene.add(new THREE.HemisphereLight(0xffe2ec,0x1a1430,.95));
+const key=new THREE.DirectionalLight(0xffffff,.95);key.position.set(6,9,7);scene.add(key);
+const fill=new THREE.DirectionalLight(0x7fb2ff,.35);fill.position.set(-7,-3,5);scene.add(fill);
+const rim=new THREE.DirectionalLight(0xff8fb0,.6);rim.position.set(-2,4,-9);scene.add(rim);
+flashLight=new THREE.PointLight(0xfff2c0,0,10);scene.add(flashLight);
+const bgGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:0x51346e,transparent:true,opacity:.55,depthWrite:false}));
+bgGlow.position.set(0,0,-8);bgGlow.scale.set(26,20,1);scene.add(bgGlow);
+groupe=new THREE.Group();scene.add(groupe);
+const clip=new THREE.Plane(new THREE.Vector3(0,0,-1),.3);
+const prof=[[.02,-3.35],[.5,-3.15],[.62,-2.5],[.78,-1.7],[1.15,-1],[1.7,-.25],[2.05,.5],[2.12,1.15],[1.85,1.8],[1.25,2.25],[0,2.45]].map(p=>new THREE.Vector2(p[0],p[1]));
+uterusMat=new THREE.MeshPhysicalMaterial({color:0xd16a86,roughness:.4,metalness:.05,clearcoat:.55,clearcoatRoughness:.35,side:THREE.DoubleSide,clippingPlanes:[clip]});
+endoMat=new THREE.MeshPhysicalMaterial({color:0xb3405e,roughness:.5,clearcoat:.3,side:THREE.DoubleSide,clippingPlanes:[clip],emissive:0x2a040c,emissiveIntensity:.7});
+cavMat=new THREE.MeshStandardMaterial({color:0x320813,roughness:.85,side:THREE.DoubleSide,clippingPlanes:[clip]});
+uterusGroup=new THREE.Group();uterusGroup.scale.z=.6;groupe.add(uterusGroup);
+uterusGroup.add(new THREE.Mesh(new THREE.LatheGeometry(prof,56),uterusMat));
+endoMesh=new THREE.Mesh(new THREE.LatheGeometry(prof,48),endoMat);endoMesh.scale.setScalar(.86);uterusGroup.add(endoMesh);
+cavMesh=new THREE.Mesh(new THREE.LatheGeometry(prof,40),cavMat);cavMesh.scale.setScalar(.6);uterusGroup.add(cavMesh);
+const vag=new THREE.Mesh(new THREE.CylinderGeometry(.4,.52,1.5,24),new THREE.MeshPhysicalMaterial({color:0xc2596b,roughness:.5,clearcoat:.3}));
+vag.position.y=-4.0;groupe.add(vag);
+tubeMat=new THREE.MeshPhysicalMaterial({color:0xd97a92,roughness:.42,clearcoat:.45});
+ovMat=new THREE.MeshPhysicalMaterial({color:0xe8b79a,roughness:.5,clearcoat:.25});
+[-1,1].forEach(s=>{buildTube(s);const ov=makeOvary();ov.position.set(s*3.5,-.55,.15);groupe.add(ov);});
+follicle=new THREE.Mesh(new THREE.SphereGeometry(.3,26,22),new THREE.MeshPhysicalMaterial({color:0x9fd8f5,roughness:.15,clearcoat:1,transparent:true,opacity:.9}));
+follicle.position.set(3.42,.02,.32);follicle.visible=false;groupe.add(follicle);
+folGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:0x66ccff,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+folGlow.position.copy(follicle.position);groupe.add(folGlow);
+ovocyte=new THREE.Mesh(new THREE.SphereGeometry(.12,16,14),new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.35,clearcoat:.6,emissive:0x443322,emissiveIntensity:.35}));
+ovocyte.visible=false;groupe.add(ovocyte);
+for(let i=0;i<6;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:0xffe9c9,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(.5);groupe.add(sp);trail.push(sp);}
+cl=new THREE.Mesh(new THREE.SphereGeometry(.32,26,22),new THREE.MeshPhysicalMaterial({color:0xffc23d,roughness:.45,clearcoat:.5,emissive:0x664400,emissiveIntensity:.6}));
+cl.position.copy(follicle.position);cl.visible=false;groupe.add(cl);
+clGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:0xffc23d,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+clGlow.position.copy(follicle.position);groupe.add(clGlow);
+uterusAura=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTexture(),color:0xff8fb0,transparent:true,opacity:.15,depthWrite:false,blending:THREE.AdditiveBlending}));
+uterusAura.position.set(0,0,-2.2);uterusAura.scale.set(10,9,1);groupe.add(uterusAura);
+[[-3.3,-.2,.5],[-3.75,-.75,.55],[-3.35,-.85,.5]].forEach(p=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),new THREE.MeshPhysicalMaterial({color:0xf3d9b8,roughness:.6}));m.position.set(p[0],p[1],p[2]);groupe.add(m);});
+for(let i=0;i<26;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.05+(i%3)*.015,6,5),new THREE.MeshBasicMaterial({color:0xc1121f}));m.visible=false;groupe.add(m);bloodParts.push({m,vx:0,vy:0,x:0,y:-3.3,z:0,active:false});}
+cv.addEventListener('pointerdown',e=>{dragging=true;lpx=e.clientX;lpy=e.clientY;cv.setPointerCapture(e.pointerId);});
+window.addEventListener('pointerup',()=>dragging=false);
+window.addEventListener('pointermove',e=>{if(!dragging)return;rotY+=(e.clientX-lpx)*.008;rotX+=(e.clientY-lpy)*.004;rotX=Math.max(-.6,Math.min(.6,rotX));lpx=e.clientX;lpy=e.clientY;});
+cv.addEventListener('wheel',e=>{e.preventDefault();camZT=Math.max(8,Math.min(20,camZT+e.deltaY*.01));},{passive:false});
+(function(){const clock=new THREE.Clock();
+(function anim(){requestAnimationFrame(anim);
+const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+let diff=jour-dispDay;if(diff>14)diff-=28;if(diff<-14)diff+=28;
+dispDay+=diff*Math.min(1,dt*7);
+let dd=dispDay;while(dd>28)dd-=28;while(dd<1)dd+=28;
+updateScene(dd,t,dt);
+groupe.rotation.y=rotY+(dragging?0:Math.sin(t*.22)*.4);
+groupe.rotation.x=Math.max(-.6,Math.min(.6,rotX));
+camZ+=(camZT-camZ)*.08;camera.position.z=camZ;
+renderer.render(scene,camera);})();})();
+threeInit=true;}
+function updateScene(dd,t,dt){
+const th=thFloat(dd);
+const mens=(dd<=5.3&&mode!=='pilule');
+endoMesh.scale.setScalar(.78+.14*th);
+const cEndo=mens?0x7e1d2c:(mode==='pilule'?0xd99aac:(dd<14?0xe0708c:0xc03a55));
+endoMat.color.lerp(new THREE.Color(cEndo),.08);
+cavMat.color.lerp(new THREE.Color(mens?0x5a0d18:0x2a0510),.08);
+const auraCol=mode==='pilule'?0x8899aa:(mens?0xff4455:(dd<13.7?0xff8fb0:(dd<15.3?0xffcc66:0xffc23d)));
+uterusAura.material.color.lerp(new THREE.Color(auraCol),.06);
+uterusAura.material.opacity=.12+.06*Math.sin(t*1.5)+((dd>=13.7&&dd<15.3)?.12:0);
+if(mode==='pilule'){
+follicle.visible=true;follicle.scale.setScalar(.5+.02*Math.sin(t*2));follicle.material.opacity=.9;
+folGlow.scale.setScalar(1.4);folGlow.material.opacity=.15;
+cl.visible=false;clGlow.material.opacity=0;ovocyte.visible=false;flashLight.intensity=0;
+trail.forEach(s=>s.material.opacity=0);
+}else if(dd<13.7){
+const fs=.25+1.05*smooth01(dd/13.7);
+follicle.visible=true;follicle.scale.setScalar(fs*(1+.05*Math.sin(t*2.8)));follicle.material.opacity=.9;
+folGlow.scale.setScalar(1.2+fs*1.9);folGlow.material.opacity=.25+.4*fs;
+cl.visible=false;clGlow.material.opacity=0;ovocyte.visible=false;flashLight.intensity=0;
+trail.forEach(s=>s.material.opacity=0);
+}else if(dd<15.3){
+const k=(dd-13.7)/1.6;
+follicle.visible=true;follicle.scale.setScalar(1.3+.5*k);follicle.material.opacity=Math.max(0,.9*(1-k*1.1));
+folGlow.scale.setScalar(3+2*k);folGlow.material.opacity=Math.max(0,.65*(1-k));
+flashLight.position.set(3.42,.1,.5);flashLight.intensity=Math.sin(Math.PI*k)*4;
+cl.visible=dd>14.4;const cg=smooth01((dd-14.4)/3);if(cl.visible){cl.scale.setScalar(.25+.5*cg);}clGlow.material.opacity=.4*cg;
+if(dd>13.95){ovocyte.visible=true;const q=smooth01((dd-13.95)/1.25);
+ovocyte.position.copy(bez(OV0,OV1,OV2,q));
+trail.forEach((s,i)=>{const qq=Math.max(0,q-.08*(i+1));s.position.copy(bez(OV0,OV1,OV2,qq));s.material.opacity=.5*(1-i/6)*Math.sin(Math.PI*q);s.scale.setScalar(.45*(1-i*.1));});
+}else ovocyte.visible=false;
+}else{
+follicle.visible=false;folGlow.material.opacity=0;flashLight.intensity=0;ovocyte.visible=false;
+trail.forEach(s=>s.material.opacity=0);
+const g=Math.sin(Math.PI*(dd-14)/14);
+cl.visible=true;cl.scale.setScalar(.3+.95*Math.max(.15,g));
+const pale=dd>25.5;cl.material.color.lerp(new THREE.Color(pale?0xe8dcc0:0xffc23d),.05);
+cl.material.emissive.set(pale?0x222211:0x664400);
+clGlow.scale.setScalar(1+2.2*g);clGlow.material.opacity=.5*g+.1;
+}
+bloodParts.forEach(p=>{
+if(mens){if(!p.active){p.active=true;p.x=(Math.random()-.5)*.22;p.y=-3.3;p.z=(Math.random()-.5)*.15;p.vx=(Math.random()-.5)*.25;p.vy=-.6-Math.random();}
+p.vy-=1.6*dt;p.y+=p.vy*dt;p.x+=p.vx*dt;
+if(p.y<-6.2){p.y=-3.3;p.vy=-.6-Math.random();p.x=(Math.random()-.5)*.22;}
+p.m.visible=true;p.m.position.set(p.x,p.y,p.z);
+}else{p.active=false;p.m.visible=false;}});
+groupe.position.y=Math.sin(t*.8)*.07;}
+function resize3D(){if(!threeInit||!renderer)return;const cv=document.getElementById('canvas3d');if(!cv)return;const w=cv.clientWidth||cv.parentElement.clientWidth||520,h=cv.clientHeight||300;if(w>0){renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}}
+window.addEventListener('resize',()=>safe(resize3D));
+function maj3D(d){banner3D(d);}
+function banner3D(d){const el=document.getElementById('banner3d');if(!el)return;
+let txt,bg,pulse=false;
+if(mode==='pilule'){txt='💊 Pilule : ovulation bloquée';bg='#55607a';}
+else if(d<=5){txt='🩸 J'+d+' Menstruation';bg='#8a2431';}
+else if(d<13){txt='🌱 J'+d+' Follicule en croissance (œstrogènes)';bg='#2f6f9e';}
+else if(d<=15){txt='💥 J14 OVULATION (pic de LH)';bg='#b34700';pulse=true;}
+else if(d<=26){txt='🌕 J'+d+' Corps jaune (progestérone)';bg='#9e7a1a';}
+else{txt='🌘 J'+d+' Dégénérescence du corps jaune';bg='#5a5470';}
+el.textContent=txt;el.style.background=bg;el.classList.toggle('pulse',pulse);}
+/* ===== DOC3 graphiques ===== */
+function dessinePanneau(id,pil){const xd=d=>20+(d-1)*(340)/27,yh=v=>14+(100-v)*1.02,ym=m=>246-m*7.4;
+let g='';[1,7,14,21,28].forEach(d=>{g+='<line x1="'+xd(d)+'" y1="14" x2="'+xd(d)+'" y2="246" stroke="#26314a"/><text x="'+xd(d)+'" y="258" fill="#9ab" font-size="10" text-anchor="middle">J'+d+'</text>';});
+g+='<line x1="20" y1="132" x2="360" y2="132" stroke="#3b4a6b"/><text x="22" y="145" fill="#f38ba4" font-size="10">Épaisseur de l\'endomètre (mm)</text>';
+function pathOf(arr,f){let s='';arr.forEach((v,i)=>{s+=(i?'L':'M')+xd(i+1)+' '+f(v)+' ';});return s;}
+if(!pil){
+g+='<path d="'+pathOf(N.OEST,v=>yh(v))+'" fill="none" stroke="#e0526f" stroke-width="2.5"/>';
+g+='<path d="'+pathOf(N.LH,v=>yh(v))+'" fill="none" stroke="#5aa9e6" stroke-width="2.5"/>';
+g+='<path d="'+pathOf(N.PROG,v=>yh(v))+'" fill="none" stroke="#f4b942" stroke-width="2.5"/>';
+let area='M'+xd(1)+' '+ym(epN[0])+' ';epN.forEach((v,i)=>{if(i)area+='L'+xd(i+1)+' '+ym(v)+' ';});area+='L'+xd(28)+' 246 L'+xd(1)+' 246 Z';
+g+='<path d="'+area+'" fill="#c2405e" opacity=".45"/><path d="'+pathOf(epN,v=>ym(v))+'" fill="none" stroke="#ff8fa8" stroke-width="2"/>';
+g+='<circle cx="'+xd(14)+'" cy="'+yh(95)+'" r="11" fill="none" stroke="#7ae582" stroke-width="2"/><text x="'+xd(14)+'" y="'+(yh(95)-16)+'" fill="#7ae582" font-size="11" text-anchor="middle" font-weight="bold">Ovulation</text>';
+g+='<text x="'+xd(20)+'" y="'+ym(14.2)+'" fill="#ff8fa8" font-size="10">muqueuse épaisse</text>';
+}else{
+let s='';for(let d=1;d<=28;d++){const v=d<=21?55:15;s+=(d===1?'M':'L')+xd(d)+' '+yh(v)+' ';}
+g+='<path d="'+s+'" fill="none" stroke="#ff9e42" stroke-width="3"/>';
+g+='<text x="'+xd(5)+'" y="'+yh(62)+'" fill="#ff9e42" font-size="9.5">hormones de synthèse (21 j)</text>';
+g+='<path d="'+pathOf(Array(28).fill(7),v=>yh(v))+'" fill="none" stroke="#5aa9e6" stroke-width="2"/>';
+g+='<path d="'+pathOf(Array(28).fill(12),v=>yh(v))+'" fill="none" stroke="#e0526f" stroke-width="1.6" stroke-dasharray="4 4"/>';
+let area='M'+xd(1)+' '+ym(2.5)+' L'+xd(28)+' '+ym(2.5)+' L'+xd(28)+' 246 L'+xd(1)+' 246 Z';
+g+='<path d="'+area+'" fill="#c2405e" opacity=".3"/><path d="M'+xd(1)+' '+ym(2.5)+' L'+xd(28)+' '+ym(2.5)+'" stroke="#ff8fa8" stroke-width="2"/>';
+g+='<g><circle cx="'+xd(14)+'" cy="'+yh(7)+'" r="11" fill="none" stroke="#ff5d5d" stroke-width="2.5"/><line x1="'+(xd(14)-8)+'" y1="'+(yh(7)-8)+'" x2="'+(xd(14)+8)+'" y2="'+(yh(7)+8)+'" stroke="#ff5d5d" stroke-width="2.5"/><text x="'+xd(14)+'" y="'+(yh(7)-16)+'" fill="#ff9b9b" font-size="11" text-anchor="middle" font-weight="bold">Pas d\'ovulation</text></g>';
+g+='<text x="'+xd(16)+'" y="'+ym(3.6)+'" fill="#ff8fa8" font-size="10">muqueuse mince</text>';}
+g+='<text x="24" y="26" fill="#e0526f" font-size="9.5">— œstrogènes</text><text x="92" y="26" fill="#f4b942" font-size="9.5">— progestérone</text><text x="180" y="26" fill="#5aa9e6" font-size="9.5">— LH</text>';
+document.getElementById(id).innerHTML=g;}
+function compEndo(){let h='';
+[[30,'SANS pilule (J20)',42,true],[330,'AVEC pilule',8,false]].forEach(b=>{const bx=b[0],eh=b[2];
+h+='<text x="'+(bx+130)+'" y="18" fill="#f4b942" font-size="12" text-anchor="middle" font-weight="bold">'+b[1]+'</text>';
+h+='<rect x="'+bx+'" y="26" width="260" height="10" fill="#2a0a12"/><text x="'+(bx+130)+'" y="34" fill="#fbd" font-size="8.5" text-anchor="middle">cavité utérine</text>';
+h+='<rect x="'+bx+'" y="36" width="260" height="'+eh+'" fill="#c2405e"/>';
+if(b[3]){for(let i=0;i<6;i++){const gx=bx+30+i*42;h+='<path d="M'+gx+' '+(36+eh)+' q4 -'+(eh*.3)+' -2 -'+(eh*.6)+' q-4 -'+(eh*.25)+' 2 -'+(eh*.38)+'" stroke="#ffd9e2" stroke-width="2" fill="none"/>';}}
+h+='<rect x="'+bx+'" y="'+(36+eh)+'" width="260" height="'+(96-eh)+'" fill="#c96a80"/>';
+h+='<line x1="'+(bx+272)+'" y1="36" x2="'+(bx+272)+'" y2="'+(36+eh)+'" stroke="#f4b942" stroke-width="1.5"/><text x="'+(bx+278)+'" y="'+(36+eh/2+3)+'" fill="#f4b942" font-size="11" font-weight="bold">≈ '+(b[3]?'13':'2')+' mm</text>';
+h+='<text x="'+(bx+130)+'" y="150" fill="#cfe3ff" font-size="10" text-anchor="middle">'+(b[3]?'muqueuse sécrétoire → nidation possible':'muqueuse atrophiée → nidation impossible')+'</text>';});
+document.getElementById('compEndo').innerHTML=h;}
+/* ===== MISE À JOUR GLOBALE ===== */
+function majJour(d){jour=d;document.getElementById('curseurJour').value=d;
+document.getElementById('numJour').textContent=d;document.getElementById('numJour2').textContent=d;
+const ph=phases(d);
+document.getElementById('bandeauPhase').innerHTML='<span class="phaseTag" style="background:#7b5ea7">🥚 Ovaire : '+ph.ov+'</span><span class="phaseTag" style="background:'+ph.tag+'">🏠 Utérus : '+ph.ut+'</span>';
+document.getElementById('expliqueTxt').innerHTML='<b>Jour '+d+' :</b> '+ph.ev;
+const D=mode==='pilule'?P:N;
+const c=document.getElementById('cursor');if(c){c.setAttribute('x1',x(d));c.setAttribute('x2',x(d));}
+['OEST','PROG','LH','FSH'].forEach(k=>{const pt=document.getElementById('pt'+k);if(pt){pt.setAttribute('cx',x(d));pt.setAttribute('cy',y(D[k][d-1]));}document.getElementById('b'+k).style.width=D[k][d-1]+'%';});
+let so,se;
+if(mode==='pilule'){so=IMG.ovDeb;se=IMG.enProl;}
+else if(d<=5){so=IMG.ovDeb;se=IMG.enMens;}
+else if(d<14){so=IMG.ovFoll;se=IMG.enProl;}
+else if(d===14){so=IMG.ovOvul;se=IMG.enProl;}
+else{so=IMG.ovCL;se=IMG.enSec;}
+document.getElementById('photoOvaire').src=so[0];document.getElementById('legOvaire').textContent=so[1];
+document.getElementById('photoEndo').src=se[0];document.getElementById('legEndo').textContent=se[1];
+safe(()=>majOvaire(d));safe(()=>majCoupe(d));safe(()=>maj3D(d));}
+function lecture(){if(timer){clearInterval(timer);timer=null;document.getElementById('btnPlay').textContent='▶ Animer';return;}
+document.getElementById('btnPlay').textContent='⏸ Pause';timer=setInterval(()=>{majJour(jour%28+1);},450);}
+function modePilule(on){mode=on?'pilule':'normal';buildGraph();majJour(jour);}
+/* ===== QUIZ FLASH ===== */
+function quizFlash(){const d=jour;let q,r,b;
+if(mode==='pilule'){q='Avec la pilule, au jour 14 ?';r=['Pic de LH et ovulation','Pas de pic de LH : pas d\'ovulation','Endomètre très épais'];b=1;}
+else if(d<=5){q='Jour '+d+' : pourquoi l\'endomètre se desquame-t-il ?';r=['Excès de progestérone','Chute des hormones ovariennes','Pic de LH'];b=1;}
+else if(d<14){q='Jour '+d+' : quelle hormone fait proliférer l\'endomètre ?';r=['Progestérone','Œstrogènes','FSH uniquement'];b=1;}
+else if(d===14){q='Jour 14 : le pic de LH déclenche…';r=['l\'ovulation','la menstruation','la nidation'];b=0;}
+else{q='Jour '+d+' : qui sécrète la progestérone ?';r:['Le follicule mûr','Le corps jaune','L\'hypophyse'];b=1;}
+document.getElementById('qFlashTxt').textContent=q;document.getElementById('qFlashFb').textContent='';
+document.getElementById('qFlashReps').innerHTML=r.map((t,i)=>'<button onclick="verifFlash('+i+','+b+',this)">'+t+'</button>').join('');}
+function verifFlash(i,b){const fb=document.getElementById('qFlashFb');
+fb.textContent=i===b?'✅ Bonne réponse !':'❌ Non… observe le tableau de bord.';fb.className='feedback '+(i===b?'ok':'ko');}
+/* ===== DOC3 plaquette ===== */
+function buildPlaquette(){let h='';for(let i=1;i<=28;i++){h+='<div onclick="clicPilule('+i+')" style="cursor:pointer;text-align:center;padding:8px 0;border-radius:50%;font-size:.78rem;font-weight:700;background:'+(i<=21?'#e0526f':'#45537a')+'">'+i+'</div>';}
+document.getElementById('plaquette').innerHTML=h;
+document.getElementById('infoPlaquette').textContent='Jours 1-21 : comprimés hormonaux · Jours 22-28 : pause (règles artificielles).';}
+function clicPilule(i){document.getElementById('infoPlaquette').innerHTML=i<=21?'☑ Jour '+i+' : comprimé hormonné (21 jours d\'hormones de synthèse).':'☑ Jour '+i+' : pause de 7 jours → règles artificielles.';}
+/* ===== BILAN verrou ===== */
+function deverrouille(){const inp=document.getElementById('codeInput'),msg=document.getElementById('lockMsg');
+if(inp.value==='2027'){document.getElementById('lockBox').style.display='none';document.getElementById('bilanContent').style.display='block';}
+else{msg.textContent='❌ Code incorrect';msg.className='feedback ko';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),450);inp.value='';}}
+/* ===== QUIZ FINAL ===== */
+const QUESTIONS=[
+{q:'Chez la souris, l\'ovariectomie entraîne :',r:['une hypertrophie de l\'utérus','une atrophie de l\'utérus et l\'arrêt des cycles','aucun changement'],b:1,e:'Sans ovaires, plus d\'hormones : l\'utérus s\'atrophie.'},
+{q:'L\'injection d\'œstrogènes à une souris ovariectomisée restaure la muqueuse : conclusion ?',r:['les œstrogènes stimulent l\'endomètre','les œstrogènes déclenchent l\'ovulation','les œstrogènes viennent de l\'utérus'],b:0,e:'Les œstrogènes provoquent la prolifération de la muqueuse.'},
+{q:'Jours 6-13, les œstrogènes sont sécrétés par :',r:['le corps jaune','le follicule en maturation','l\'endomètre'],b:1,e:'Visible en 3D et sur le cycle ovarien animé.'},
+{q:'Quel événement déclenche l\'ovulation (J14) ?',r:['le pic de LH','la chute de progestérone','la nidation'],b:0,e:'Le pic de LH rompt le follicule.'},
+{q:'Après l\'ovulation, le follicule devient :',r:['un corps jaune','un follicule primordial','une glande'],b:0,e:'Le corps jaune sécrète la progestérone.'},
+{q:'La progestérone provoque :',r:['la desquamation','la phase sécrétoire de l\'endomètre','l\'atrophie utérine'],b:1,e:'Endomètre prêt à la nidation.'},
+{q:'Sans fécondation, les règles surviennent car :',r:['le corps jaune dégénère → chute hormonale','le pic de LH réapparaît','l\'ovule se niche'],b:0,e:'La chute hormonale prive l\'endomètre de stimulation.'},
+{q:'La pilule contient :',r:['de la FSH','des œstrogènes + progestatifs de synthèse','des anticorps'],b:1,e:'Hormones de synthèse prises 21 j/28.'},
+{q:'La pilule agit surtout en :',r:['inhibant FSH/LH → pas d\'ovulation','tuant les spermatozoïdes','stimulant l\'ovulation'],b:0,e:'Voir le graphique comparatif du Doc 3 et le Bilan.'},
+{q:'Cycles ovarien et utérin sont synchronisés car :',r:['l\'utérus commande l\'ovaire','les hormones ovariennes agissent sur l\'utérus','ils sont indépendants'],b:1,e:'Les variations hormonales ovariennes imposent les phases utérines.'}];
+let score=0,qNum=0;
+function initQuiz(){score=0;qNum=0;document.getElementById('scoreFinal').textContent='';affQ();}
+function affQ(){const z=document.getElementById('zoneQuiz');
+if(qNum>=QUESTIONS.length){z.innerHTML='';document.getElementById('scoreFinal').textContent='🏁 Score : '+score+'/10'+(score>=8?' — Excellent ! 🌟':score>=5?' — Bien ! 👍':' — Reprends l\'activité 💪');return;}
+const Q=QUESTIONS[qNum];
+z.innerHTML='<div class="qCarte"><b>Q'+(qNum+1)+'/10 :</b> '+Q.q+'<div>'+Q.r.map((t,i)=>'<button class="rep" onclick="repQuiz('+i+',this)">'+t+'</button>').join('')+'</div><p class="explic" id="explic"></p></div>';}
+function repQuiz(i,btn){const Q=QUESTIONS[qNum];
+btn.parentElement.querySelectorAll('.rep').forEach((b,j)=>{b.disabled=true;if(j===Q.b)b.classList.add('bonne');});
+const ex=document.getElementById('explic');
+if(i===Q.b){score++;ex.innerHTML='✅ Correct ! '+Q.e;}else{btn.classList.add('mauvaise');ex.innerHTML='❌ Faux. '+Q.e;}
+ex.style.display='block';qNum++;setTimeout(affQ,1500);}
+function miniQuiz(idC,idF,reps,b,expl){document.getElementById(idC).innerHTML=reps.map((t,i)=>'<button onclick="verifMini('+i+','+b+',\''+idF+'\',\''+expl.replace(/'/g,"\\'")+'\')">'+t+'</button>').join('');}
+function verifMini(i,b,idF,expl){const fb=document.getElementById(idF);fb.textContent=i===b?'✅ Exact ! '+expl:'❌ Non. '+expl;fb.className='feedback '+(i===b?'ok':'ko');}
+/* ===== INIT ===== */
+buildGraph();buildOvary();buildCoupe();startCoupeLoop();buildPlaquette();dessinePanneau('gSans',false);dessinePanneau('gAvec',true);compEndo();majJour(1);
+expSouris(0,document.querySelector('.boutonsExp button'));
+miniQuiz('repDoc1','fbDoc1',['L\'utérus fonctionne seul','Les hormones ovariennes contrôlent l\'utérus et les cycles','L\'hypophyse détruit l\'utérus'],1,'Ovariectomie + injections le prouvent (mécanisme dans le Bilan 📝).');
+miniQuiz('repDoc3','fbDoc3',['Elle bloque l\'ovulation et amincit la muqueuse utérine','Elle stimule l\'ovulation','Elle épaissit l\'endomètre'],0,'Compare les deux graphiques : pas d\'ovulation, muqueuse mince. Détails dans le Bilan 📝.');
+quizFlash();initQuiz();
+</script>
+</body>
+</html>
